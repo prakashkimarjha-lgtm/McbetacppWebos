@@ -219,7 +219,9 @@ void Tesselator::vertex(double x, double y, double z)
 	{
 		for (int_t i = 0; i < 2; i++)
 		{
-			int_t j = 8 * (3 - i);
+			// Emit v0 and v2 so the triangles are (v0,v1,v2) and
+			// (v0,v2,v3). Duplicating v1 folds the second triangle diagonally.
+			int_t j = 8 * (3 - 2 * i);
 			char *from_p = buffer_p - j * 4;
 
 			if (hasTexture)
