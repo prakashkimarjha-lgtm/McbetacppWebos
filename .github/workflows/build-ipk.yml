@@ -62,3 +62,19 @@ jobs:
           path: dist/*.ipk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Enforce 10 MB package limit
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          packages = list(Path("dist").glob("*.ipk"))
+          if len(packages) != 1:
+              raise SystemExit(f"Expected exactly one IPK, found {len(packages)}")
+
+          size = packages[0].stat().st_size
+          limit = 10_000_000
+          print(f"{packages[0]}: {size:,} bytes (limit: {limit:,} bytes)")
+          if size >= limit:
+              raise SystemExit("IPK must be smaller than 10 MB")
+          PY
